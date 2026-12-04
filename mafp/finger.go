@@ -81,6 +81,11 @@ func (d *Device) waitImage(ctx context.Context, present bool) error {
 	}
 }
 
+// WaitLift waits until there is no finger on the sensor.
+func (d *Device) WaitLift(ctx context.Context) error {
+	return d.waitImage(ctx, false)
+}
+
 // capture waits for a finger and extracts its features as the given sample.
 // It returns false when the image was not usable.
 func (d *Device) capture(ctx context.Context, sample int) (bool, error) {

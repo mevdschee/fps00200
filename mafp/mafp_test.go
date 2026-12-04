@@ -274,6 +274,14 @@ func TestMatch(t *testing.T) {
 	}
 }
 
+func TestWaitLift(t *testing.T) {
+	f := newFake()
+	f.touches = []int{5, 5, 0, 5}
+	if err := open(t, f).WaitLift(context.Background()); err != nil || !slices.Equal(f.touches, []int{5}) {
+		t.Errorf("got %v, left %v", err, f.touches)
+	}
+}
+
 func TestFingerTimeout(t *testing.T) {
 	d := open(t, newFake())
 	d.FingerTimeout = time.Millisecond

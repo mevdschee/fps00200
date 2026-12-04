@@ -42,6 +42,8 @@ Usage:
   fps00200 raw <hex>               send any command, such as "1f 00" *
   fps00200 udev-rule               print the udev rule granting device access
 
+  fps00200 pam                     authenticate a user for sudo, run by pam_exec (see README)
+
 Commands marked * ask you to type YES first, unless you pass --yes.
 
 A <print> is a slot number or a name, as shown by list.
@@ -104,6 +106,8 @@ func main() {
 	err := run(os.Args[1:])
 	switch {
 	case err == nil:
+	case errors.Is(err, errLogged):
+		os.Exit(exitError)
 	case errors.Is(err, errNoMatch):
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(exitNoMatch)
@@ -146,6 +150,11 @@ func run(args []string) error {
 		fmt.Print(udev.Rule)
 		return nil
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if name == "pam" && len(pos) == 0 {
+		return runPAM(ctx, opts)
+	}
 	cmd, ok := commands[name]
 	if !ok {
 		return fmt.Errorf("unknown command %q, see fps00200 help", name)
@@ -154,8 +163,6 @@ func run(args []string) error {
 		return fmt.Errorf("%s takes %d argument(s), got %d, see fps00200 help", name, cmd.args, len(pos))
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	d, err := open(opts)
 	if err != nil {
 		return err
