@@ -85,7 +85,9 @@ a finger with it, including the ones made with `fps00200`.
 The protocol details come from the `mafpmoc` driver in
 [libfprint](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/492)
 and the USB capture in its tests, and from
-[libfprint-microarray](https://github.com/jdillon/libfprint-microarray).
+[libfprint-microarray](https://github.com/jdillon/libfprint-microarray). No code
+was copied from them, and the packets in the tests were recorded from an
+FPS00200.
 
 ## Disclaimer
 

@@ -24,16 +24,15 @@ func unhex(t *testing.T, s string) []byte {
 	return b
 }
 
-// The packets in these two tests are from a USB capture of a real reader.
+// The packets in these two tests were recorded from an FPS00200 with --trace.
 func TestEncodePacket(t *testing.T) {
 	for want, payload := range map[string][]byte{
 		"ef01ffffffff010003350039":           {cmdHandshake},
 		"ef01ffffffff0100041f000024":         {cmdSlotTable, 0},
 		"ef01ffffffff0100040203000a":         {cmdGenFeature, 3},
 		"ef01ffffffff0100080401000003e800f9": {cmdSearch, 1, 0, 0, 0x03, 0xe8},
-		"ef01ffffffff01000606010000000e":     {cmdStore, 1, 0, 0},
-		"ef01ffffffff0100070c000000010015":   {cmdDelete, 0, 0, 0, 1},
-		"ef01ffffffff010005660000006c":       {cmdMatch, 0, 0},
+		"ef01ffffffff0100036d0071":           {cmdSlotCount},
+		"ef01ffffffff01000566001d0089":       {cmdMatch, 0, 29},
 	} {
 		if got := hex.EncodeToString(encodePacket(packetCommand, payload)); got != want {
 			t.Errorf("got %s, want %s", got, want)
@@ -50,6 +49,7 @@ func TestDecodeAnswer(t *testing.T) {
 		"ef01ffffffff07000302000c":         {statusNoFinger, ""},
 		"ef01ffffffff07000709000000000017": {statusNotFound, "00000000"},
 		"ef01ffffffff07000500001e002a":     {statusOK, "001e"},
+		"ef01ffffffff07000301000b":         {0x01, ""}, // match with an empty slot
 	} {
 		b := unhex(t, in)
 		if n, err := packetLen(b); err != nil || n != len(b) {
