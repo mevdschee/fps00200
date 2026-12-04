@@ -1,0 +1,2 @@
+# Give the logged-in user access to the Feintech FPS00200 fingerprint reader (used by fps00200).
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3274", ATTR{idProduct}=="8012", TAG+="uaccess"
